@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'secure_upi_tutorial_screen.dart';
 import 'upi_intro_screen.dart';
 import 'user_rights_screen.dart';
 
@@ -310,6 +311,26 @@ class _AwarenessDashboardScreenState extends State<AwarenessDashboardScreen> {
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const UserRightsScreen()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: ListTile(
+              leading: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0284C7).withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.route_rounded, color: Color(0xFF0284C7)),
+              ),
+              title: const Text('Step-by-Step Safe Payment', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+              subtitle: const Text('Interactive 6-step secure UPI tutorial', style: TextStyle(fontSize: 12)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SecureUpiTutorialScreen()),
               ),
             ),
           ),
