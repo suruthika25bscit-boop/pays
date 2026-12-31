@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../widgets/quick_action_button.dart';
 import '../widgets/transaction_tile.dart';
 import 'awareness_dashboard_screen.dart';
+import 'fraud_awareness_screen.dart';
 import 'transactions_screen.dart';
 import 'upi_safety_guide_screen.dart';
 import 'upi_safety_screen.dart';
@@ -22,6 +23,12 @@ class HomeScreen extends StatelessWidget {
     if (id == 'collect_guard') {
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const UpiSafetyGuideScreen()),
+      );
+      return;
+    }
+    if (id == 'scam_alerts') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const FraudAwarenessScreen()),
       );
       return;
     }
