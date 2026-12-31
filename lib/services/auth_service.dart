@@ -156,7 +156,7 @@ class AuthService {
   }
 
   String _hashPassword(String password, String salt) {
-    var data = utf8.encode('$salt:$password:paysafe_v1');
+    List<int> data = utf8.encode('$salt:$password:paysafe_v1');
     for (var i = 0; i < 64; i++) {
       data = _sha256(data);
     }
