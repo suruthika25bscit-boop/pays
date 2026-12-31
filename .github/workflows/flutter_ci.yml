@@ -5,6 +5,10 @@ on:
     branches: [master, main]
   pull_request:
     branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-and-test:
@@ -32,6 +36,9 @@ jobs:
       - name: Build Android Release APK
         run: flutter build apk --release
 
+      - name: Rename APK for direct download
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/PaySafe-release.apk
+
       - name: Build Web Release Bundle
         run: flutter build web --release
 
@@ -39,4 +46,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: paysafe-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/PaySafe-release.apk
+
+      - name: Publish Direct Download Release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: PaySafe Android APK (Latest)
+          body: |
+            Direct Android APK download for **PaySafe (`com.paysafe.app`)**.
+            Tap `PaySafe-release.apk` below to download and install on your Android phone.
+          files: build/app/outputs/flutter-apk/PaySafe-release.apk
