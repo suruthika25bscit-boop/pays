@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'upi_intro_screen.dart';
 
 class LearningModule {
   final String id;
@@ -271,7 +272,27 @@ class _AwarenessDashboardScreenState extends State<AwarenessDashboardScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 14),
+          Card(
+            child: ListTile(
+              leading: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight.withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.menu_book_rounded, color: AppColors.primaryLight),
+              ),
+              title: const Text('New to UPI? Start Here', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+              subtitle: const Text('Meaning, how it works & basic concepts', style: TextStyle(fontSize: 12)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const UpiIntroScreen()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
           Text(
             'Quick Safety Tips',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
