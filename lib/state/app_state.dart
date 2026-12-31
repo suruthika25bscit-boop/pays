@@ -32,6 +32,7 @@ class AppState extends ChangeNotifier {
   double walletBalance = 48250.00;
   int bestQuizScore = 0;
   final Set<String> completedModules = {};
+  final Set<String> bookmarkedModuleIds = {};
   final List<PayContact> contacts = List.of(MockData.contacts);
   final List<BankCard> cards = List.of(MockData.cards);
   final List<TransactionItem> transactions = List.of(MockData.transactions);
@@ -124,6 +125,15 @@ class AppState extends ChangeNotifier {
       completedModules.remove(moduleId);
     } else {
       completedModules.add(moduleId);
+    }
+    notifyListeners();
+  }
+
+  void toggleBookmark(String moduleId) {
+    if (bookmarkedModuleIds.contains(moduleId)) {
+      bookmarkedModuleIds.remove(moduleId);
+    } else {
+      bookmarkedModuleIds.add(moduleId);
     }
     notifyListeners();
   }

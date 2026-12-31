@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'bookmarks_screen.dart';
 import 'faq_screen.dart';
 import 'user_responsibilities_screen.dart';
 import 'user_rights_screen.dart';
@@ -133,6 +134,16 @@ class ProfileScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const UserResponsibilitiesScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.bookmarks_outlined),
+                  title: const Text('Saved Articles', style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text('${state.bookmarkedModuleIds.length} bookmarked'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const BookmarksScreen()),
                   ),
                 ),
                 const Divider(height: 1),

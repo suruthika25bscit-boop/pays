@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'bookmarks_screen.dart';
 import 'secure_upi_tutorial_screen.dart';
 import 'upi_intro_screen.dart';
 import 'user_rights_screen.dart';
@@ -222,7 +223,22 @@ class _AwarenessDashboardScreenState extends State<AwarenessDashboardScreen> {
         : AwarenessContent.modules.where((m) => m.category == _selectedCategory).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('UPI Awareness Hub')),
+      appBar: AppBar(
+        title: const Text('UPI Awareness Hub'),
+        actions: [
+          IconButton(
+            tooltip: 'Saved Bookmarks',
+            icon: Badge(
+              isLabelVisible: state.bookmarkedModuleIds.isNotEmpty,
+              label: Text('${state.bookmarkedModuleIds.length}'),
+              child: const Icon(Icons.bookmarks_outlined),
+            ),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const BookmarksScreen()),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: [
@@ -410,6 +426,7 @@ class _AwarenessDashboardScreenState extends State<AwarenessDashboardScreen> {
           const SizedBox(height: 12),
           ...filtered.map((m) {
             final isDone = state.completedModules.contains(m.id);
+            final isSaved = state.bookmarkedModuleIds.contains(m.id);
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
@@ -442,6 +459,22 @@ class _AwarenessDashboardScreenState extends State<AwarenessDashboardScreen> {
                               ),
                             ],
                           ),
+                        ),
+                        IconButton(
+                          tooltip: isSaved ? 'Remove bookmark' : 'Bookmark article',
+                          icon: Icon(
+                            isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                            color: isSaved ? AppColors.primaryLight : Colors.grey,
+                          ),
+                          onPressed: () {
+                            state.toggleBookmark(m.id);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(isSaved ? 'Removed from bookmarks.' : 'Saved to bookmarks.'),
+                                duration: const Duration(seconds: 1),
+                              ),
+                            );
+                          },
                         ),
                         Icon(
                           isDone ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
