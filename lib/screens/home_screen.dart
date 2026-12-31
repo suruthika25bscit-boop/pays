@@ -8,12 +8,15 @@ import '../widgets/transaction_tile.dart';
 import 'awareness_dashboard_screen.dart';
 import 'fraud_awareness_screen.dart';
 import 'fraud_reporting_screen.dart';
+import 'link_checker_screen.dart';
+import 'qr_safety_checker_screen.dart';
 import 'safety_quiz_screen.dart';
 import 'safety_reminders_screen.dart';
 import 'safety_search_screen.dart';
 import 'transactions_screen.dart';
 import 'upi_safety_guide_screen.dart';
 import 'upi_safety_screen.dart';
+import 'verify_upi_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -46,6 +49,24 @@ class HomeScreen extends StatelessWidget {
     if (id == 'safety_quiz') {
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const SafetyQuizScreen()),
+      );
+      return;
+    }
+    if (id == 'qr_check') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const QrSafetyCheckerScreen()),
+      );
+      return;
+    }
+    if (id == 'verify_upi') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const VerifyUpiScreen()),
+      );
+      return;
+    }
+    if (id == 'phishing_check') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const LinkCheckerScreen()),
       );
       return;
     }
