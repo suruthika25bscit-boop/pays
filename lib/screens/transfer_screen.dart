@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'payment_safety_checklist_screen.dart';
 
 class TransferScreen extends StatefulWidget {
   const TransferScreen({super.key});
@@ -213,7 +214,15 @@ class _TransferScreenState extends State<TransferScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PaymentSafetyChecklistScreen()),
+            ),
+            icon: const Icon(Icons.fact_check_outlined, size: 18),
+            label: const Text('Run Pre-Payment Safety Checklist'),
+          ),
+          const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: () => _submit(state),
             icon: Icon(_mode == 0 ? Icons.send_rounded : Icons.request_page_rounded),
