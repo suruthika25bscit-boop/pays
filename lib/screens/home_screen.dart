@@ -9,6 +9,7 @@ import 'fraud_awareness_screen.dart';
 import 'fraud_reporting_screen.dart';
 import 'safety_quiz_screen.dart';
 import 'safety_reminders_screen.dart';
+import 'safety_search_screen.dart';
 import 'transactions_screen.dart';
 import 'upi_safety_guide_screen.dart';
 import 'upi_safety_screen.dart';
@@ -97,6 +98,14 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              IconButton.filledTonal(
+                tooltip: 'Search Safety Topics',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SafetySearchScreen()),
+                ),
+                icon: const Icon(Icons.search_rounded),
+              ),
+              const SizedBox(width: 8),
               Stack(
                 children: [
                   IconButton.filledTonal(
