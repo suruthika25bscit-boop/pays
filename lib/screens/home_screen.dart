@@ -96,7 +96,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Text('PaySafe Shield', style: Theme.of(context).textTheme.bodySmall),
                     Text(
-                      'Hi, ${MockData.userName.split(' ').first}',
+                      'Hi, ${(state.currentUser?.name ?? MockData.userName).split(' ').first}',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ],

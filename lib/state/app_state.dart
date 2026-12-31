@@ -2,8 +2,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../models/models.dart';
+import '../services/auth_service.dart';
 
 class AppState extends ChangeNotifier {
+  final AuthService authService = AuthService();
+  AuthUser? currentUser;
+
   bool isAuthenticated = false;
   bool isDarkMode = false;
   bool hideBalance = false;
@@ -27,13 +31,49 @@ class AppState extends ChangeNotifier {
       .where((t) => !t.isCredit)
       .fold(0.0, (sum, item) => sum + item.amount);
 
+  AuthResult loginUser({required String email, required String password}) {
+    final result = authService.login(email: email, password: password);
+    if (result.success) {
+      currentUser = result.user;
+      isAuthenticated = true;
+      currentTab = 0;
+      notifyListeners();
+    }
+    return result;
+  }
+
+  AuthResult registerUser({
+    required String name,
+    required String email,
+    required String phone,
+    required String upiId,
+    required String password,
+  }) {
+    final result = authService.register(
+      name: name,
+      email: email,
+      phone: phone,
+      upiId: upiId,
+      password: password,
+    );
+    if (result.success) {
+      currentUser = result.user;
+      isAuthenticated = true;
+      currentTab = 0;
+      notifyListeners();
+    }
+    return result;
+  }
+
   void signIn() {
+    currentUser = authService.demoUser;
     isAuthenticated = true;
     currentTab = 0;
     notifyListeners();
   }
 
   void signOut() {
+    currentUser = null;
     isAuthenticated = false;
     notifyListeners();
   }

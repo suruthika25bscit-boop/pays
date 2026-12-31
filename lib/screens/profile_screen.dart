@@ -23,19 +23,31 @@ class ProfileScreen extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               child: Row(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 30,
                     backgroundColor: AppColors.primary,
-                    child: Text('SR', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+                    child: Text(
+                      state.currentUser?.initials ?? 'SR',
+                      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(MockData.userName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                        Text(MockData.userHandle, style: Theme.of(context).textTheme.bodySmall),
-                        Text(MockData.userEmail, style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          state.currentUser?.name ?? MockData.userName,
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          state.currentUser?.upiId ?? MockData.userHandle,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        Text(
+                          state.currentUser?.email ?? MockData.userEmail,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
