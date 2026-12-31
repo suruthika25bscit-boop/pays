@@ -6,6 +6,7 @@ import '../widgets/quick_action_button.dart';
 import '../widgets/transaction_tile.dart';
 import 'awareness_dashboard_screen.dart';
 import 'transactions_screen.dart';
+import 'upi_safety_guide_screen.dart';
 import 'upi_safety_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -15,6 +16,12 @@ class HomeScreen extends StatelessWidget {
     if (id == 'safe_tips') {
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const AwarenessDashboardScreen()),
+      );
+      return;
+    }
+    if (id == 'collect_guard') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const UpiSafetyGuideScreen()),
       );
       return;
     }
