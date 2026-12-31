@@ -9,7 +9,8 @@ class AppState extends ChangeNotifier {
   AuthUser? currentUser;
 
   bool isAuthenticated = false;
-  bool isDarkMode = false;
+  ThemeMode themeMode = ThemeMode.system;
+  bool get isDarkMode => themeMode == ThemeMode.dark;
   bool hideBalance = false;
   bool biometricEnabled = true;
   bool twoFactorEnabled = true;
@@ -101,7 +102,12 @@ class AppState extends ChangeNotifier {
   }
 
   void toggleDarkMode() {
-    isDarkMode = !isDarkMode;
+    themeMode = themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    notifyListeners();
+  }
+
+  void setThemeMode(ThemeMode mode) {
+    themeMode = mode;
     notifyListeners();
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_layout.dart';
 import 'awareness_dashboard_screen.dart';
 import 'bookmarks_screen.dart';
 import 'faq_screen.dart';
@@ -27,9 +28,15 @@ class ProfileScreen extends StatelessWidget {
     final phone = state.currentUser?.phone ?? '9876543210';
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        children: [
+      child: ResponsiveContent(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            ResponsiveBreakpoints.horizontalPadding(context),
+            16,
+            ResponsiveBreakpoints.horizontalPadding(context),
+            28,
+          ),
+          children: [
           Text(
             'Profile',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
@@ -168,11 +175,27 @@ class ProfileScreen extends StatelessWidget {
           Card(
             child: Column(
               children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.dark_mode_outlined),
-                  title: const Text('Dark Mode', style: TextStyle(fontWeight: FontWeight.w600)),
-                  value: state.isDarkMode,
-                  onChanged: (_) => state.toggleDarkMode(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Appearance', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          segments: const [
+                            ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode_outlined, size: 17)),
+                            ButtonSegment(value: ThemeMode.system, label: Text('Auto'), icon: Icon(Icons.brightness_auto_outlined, size: 17)),
+                            ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode_outlined, size: 17)),
+                          ],
+                          selected: {state.themeMode},
+                          onSelectionChanged: (s) => state.setThemeMode(s.first),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
@@ -263,6 +286,7 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

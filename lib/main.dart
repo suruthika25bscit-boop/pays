@@ -36,7 +36,7 @@ class _PaySafeAppState extends State<PaySafeApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
-          themeMode: _appState.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          themeMode: _appState.themeMode,
           home: _appState.isAuthenticated ? const MainShell() : const AuthScreen(),
         ),
       ),

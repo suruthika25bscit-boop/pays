@@ -3,6 +3,7 @@ import '../data/mock_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/quick_action_button.dart';
+import '../widgets/responsive_layout.dart';
 import '../widgets/transaction_tile.dart';
 import 'awareness_dashboard_screen.dart';
 import 'fraud_awareness_screen.dart';
@@ -66,10 +67,15 @@ class HomeScreen extends StatelessWidget {
     final recent = state.transactions.take(3).toList();
     final safetyScore = (state.biometricEnabled ? 46 : 26) + (state.twoFactorEnabled ? 46 : 24);
 
+    final pad = ResponsiveBreakpoints.horizontalPadding(context);
+    final cols = ResponsiveBreakpoints.gridColumns(context);
+    final isCompact = ResponsiveBreakpoints.isCompact(context);
+
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        children: [
+      child: ResponsiveContent(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(pad, 12, pad, 28),
+          children: [
           Row(
             children: [
               Container(
@@ -287,11 +293,11 @@ class HomeScreen extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: UpiSafetyData.features.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 1.28,
+              childAspectRatio: isCompact ? 1.12 : 1.28,
             ),
             itemBuilder: (context, index) {
               final f = UpiSafetyData.features[index];
@@ -328,6 +334,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }
