@@ -39,7 +39,7 @@ class AppTheme {
         centerTitle: false,
         foregroundColor: AppColors.lightText,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.lightSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -90,7 +90,7 @@ class AppTheme {
         centerTitle: false,
         foregroundColor: AppColors.darkText,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.darkSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
