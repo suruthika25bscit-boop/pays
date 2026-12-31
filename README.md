@@ -44,6 +44,10 @@
   - Searchable, filterable **Security FAQs** (10 common doubts).
   - **Bookmark** important safety articles and manage them in **Saved Articles**.
   - **Global Search** indexing topics, fraud guides, guidelines, and FAQs with popular query chips.
+- **Interactive Safety Tools (Client-Side Risk Analyzers)**
+  - **QR Safety Checker**: parses `upi://pay?...` QR strings, displays payee/amount/note, and flags scam keywords or missing fields.
+  - **Verify UPI ID**: validates VPA format, checks recognized PSP/bank handles, and warns on spoofed terms.
+  - **Phishing Link Checker**: inspects suspicious URLs for HTTP, raw IP hosts, shorteners (`bit.ly`), risky TLDs, `.apk` downloads, and phishing words without opening them.
 - **Alerts & Safety Reminders**
   - Reminder preference toggles (*Daily Tip*, *QR Caution*, *Weekly Checkup*), instant reminder trigger, and unread notification center.
 - **Profile, Navigation & Responsive Theming**
@@ -118,6 +122,17 @@ flutter run -d chrome --web-hostname localhost --web-port 8080
 flutter build apk --release
 flutter build web --release
 ```
+
+> **Automated APK Builds:** Every push to `master` triggers the [GitHub Actions CI workflow](.github/workflows/flutter_ci.yml), which runs `flutter analyze`, `flutter test`, builds `app-release.apk`, and uploads it as the downloadable `paysafe-release-apk` artifact.
+
+---
+
+## Documentation & Governance
+
+- [ENDUSER.md](ENDUSER.md) — Step-by-step end-user usage guide
+- [CHANGELOG.md](CHANGELOG.md) — Version history
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution & testing guidelines
+- [LICENSE](LICENSE) — MIT License
 
 ---
 
