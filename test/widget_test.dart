@@ -10,7 +10,8 @@ void main() {
     await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Total Balance'), findsOneWidget);
+    expect(find.text('Wallet Balance'), findsOneWidget);
+    expect(find.text('UPI Safety Center'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 }

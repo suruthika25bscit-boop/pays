@@ -2,73 +2,18 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
-import '../widgets/balance_card.dart';
 import '../widgets/quick_action_button.dart';
 import '../widgets/transaction_tile.dart';
 import 'transactions_screen.dart';
+import 'upi_safety_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  void _showAddFundsDialog(BuildContext context, AppState state) {
-    final controller = TextEditingController(text: '2000');
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 4, 20, MediaQuery.of(ctx).viewInsets.bottom + 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Add Funds', style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
-            const Text('Top up your PaySafe wallet instantly from your linked bank.'),
-            const SizedBox(height: 16),
-            TextField(
-              controller: controller,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Amount (₹)',
-                prefixIcon: Icon(Icons.currency_rupee_rounded),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [500, 1000, 2000, 5000]
-                  .map(
-                    (preset) => ActionChip(
-                      label: Text('₹$preset'),
-                      onPressed: () => controller.text = preset.toString(),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 18),
-            FilledButton(
-              onPressed: () {
-                final amount = double.tryParse(controller.text.trim()) ?? 0;
-                if (amount > 0) {
-                  state.addFunds(amount);
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Added ${formatCurrency(amount)} to your wallet.')),
-                  );
-                }
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-              child: const Text('Add Money'),
-            ),
-          ],
-        ),
-      ),
+  void _openFeature(BuildContext context, String id) {
+    final feature = UpiSafetyData.features.firstWhere((f) => f.id == id);
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => UpiSafetyFeatureScreen(feature: feature)),
     );
   }
 
@@ -122,31 +67,37 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
-    final recent = state.transactions.take(4).toList();
+    final recent = state.transactions.take(3).toList();
+    final safetyScore = (state.biometricEnabled ? 46 : 26) + (state.twoFactorEnabled ? 46 : 24);
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: AppColors.primary,
-                child: const Text('SR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primary, AppColors.accent],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(Icons.shield_rounded, color: Colors.white, size: 24),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text('PaySafe Shield', style: Theme.of(context).textTheme.bodySmall),
                     Text(
-                      'Good morning,',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    Text(
-                      MockData.userName,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      'Hi, ${MockData.userName.split(' ').first}',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ],
                 ),
@@ -164,99 +115,187 @@ class HomeScreen extends StatelessWidget {
                       child: Container(
                         width: 9,
                         height: 9,
-                        decoration: const BoxDecoration(
-                          color: AppColors.danger,
-                          shape: BoxShape.circle,
-                        ),
+                        decoration: const BoxDecoration(color: AppColors.danger, shape: BoxShape.circle),
                       ),
                     ),
                 ],
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          BalanceCard(
-            balance: state.walletBalance,
-            income: state.monthlyIncome,
-            expense: state.monthlyExpense,
-            hidden: state.hideBalance,
-            accountLabel: MockData.accountNumber,
-            onToggleVisibility: state.toggleBalanceVisibility,
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryLight],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(0.28),
+                  blurRadius: 18,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppColors.accent.withOpacity(0.25),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF4ADE80).withOpacity(0.5)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.verified_rounded, color: Color(0xFF4ADE80), size: 14),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Safety Score $safetyScore/100',
+                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: state.toggleBalanceVisibility,
+                      icon: Icon(
+                        state.hideBalance ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
+                      tooltip: state.hideBalance ? 'Show balance' : 'Hide balance',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                const Text('Wallet Balance', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                Text(
+                  state.hideBalance ? '••••••••' : formatCurrency(state.walletBalance),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: LinearProgressIndicator(
+                    value: safetyScore / 100,
+                    minHeight: 7,
+                    backgroundColor: Colors.white24,
+                    color: safetyScore >= 80 ? const Color(0xFF4ADE80) : AppColors.warning,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  safetyScore >= 80
+                      ? 'Great! Biometrics & 2FA keep your UPI payments protected.'
+                      : 'Enable Biometrics & 2FA in Profile to boost your safety score.',
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               QuickActionButton(
-                icon: Icons.send_rounded,
-                label: 'Send',
+                icon: Icons.qr_code_scanner_rounded,
+                label: 'QR Check',
                 color: AppColors.primaryLight,
-                onTap: () => state.setTab(2),
+                onTap: () => _openFeature(context, 'qr_check'),
               ),
               QuickActionButton(
-                icon: Icons.call_received_rounded,
-                label: 'Request',
+                icon: Icons.verified_user_rounded,
+                label: 'Verify ID',
                 color: AppColors.accent,
-                onTap: () => state.setTab(2),
+                onTap: () => _openFeature(context, 'verify_upi'),
               ),
               QuickActionButton(
-                icon: Icons.add_rounded,
-                label: 'Add Funds',
-                color: const Color(0xFF7C3AED),
-                onTap: () => _showAddFundsDialog(context, state),
+                icon: Icons.warning_amber_rounded,
+                label: 'Alerts',
+                color: AppColors.danger,
+                onTap: () => _openFeature(context, 'scam_alerts'),
               ),
               QuickActionButton(
-                icon: Icons.credit_card_rounded,
-                label: 'Cards',
-                color: AppColors.warning,
-                onTap: () => state.setTab(3),
+                icon: Icons.sos_rounded,
+                label: '1930 SOS',
+                color: const Color(0xFFBE185D),
+                onTap: () => _openFeature(context, 'report_fraud'),
               ),
             ],
           ),
-          const SizedBox(height: 26),
-          Text(
-            'Quick Send',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 82,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: state.contacts.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 14),
-              itemBuilder: (context, index) {
-                final c = state.contacts[index];
-                return InkWell(
-                  onTap: () => state.setTab(2),
-                  borderRadius: BorderRadius.circular(14),
-                  child: SizedBox(
-                    width: 60,
-                    child: Column(
-                      children: [
-                        CircleAvatar(
-                          radius: 26,
-                          backgroundColor: c.color,
-                          child: Text(
-                            c.initials,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          c.name.split(' ').first,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
+          const SizedBox(height: 22),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.warning.withOpacity(0.35)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.tips_and_updates_rounded, color: AppColors.warning),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Golden Rule: Never enter your UPI PIN to receive money or claim cashback.',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.3),
                   ),
-                );
-              },
+                ),
+                TextButton(
+                  onPressed: () => _openFeature(context, 'collect_guard'),
+                  child: const Text('Learn'),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Text(
+                'UPI Safety Center',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const Spacer(),
+              Text(
+                '${UpiSafetyData.features.length} tools',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: UpiSafetyData.features.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.28,
+            ),
+            itemBuilder: (context, index) {
+              final f = UpiSafetyData.features[index];
+              return _SafetyFeatureCard(
+                feature: f,
+                onTap: () => _openFeature(context, f.id),
+              );
+            },
+          ),
+          const SizedBox(height: 24),
           Row(
             children: [
               Text(
@@ -270,7 +309,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           ...recent.map(
             (tx) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -281,6 +320,79 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SafetyFeatureCard extends StatelessWidget {
+  final UpiSafetyFeature feature;
+  final VoidCallback onTap;
+
+  const _SafetyFeatureCard({required this.feature, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Theme.of(context).cardTheme.color,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: feature.color.withOpacity(0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(feature.icon, color: feature.color, size: 20),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: feature.color.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      feature.badge,
+                      style: TextStyle(
+                        color: feature.color,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                feature.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                feature.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.75),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
