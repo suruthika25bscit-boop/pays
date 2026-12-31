@@ -16,6 +16,7 @@ class AppState extends ChangeNotifier {
   int currentTab = 0;
 
   double walletBalance = 48250.00;
+  int bestQuizScore = 0;
   final Set<String> completedModules = {};
   final List<PayContact> contacts = List.of(MockData.contacts);
   final List<BankCard> cards = List.of(MockData.cards);
@@ -111,6 +112,13 @@ class AppState extends ChangeNotifier {
       completedModules.add(moduleId);
     }
     notifyListeners();
+  }
+
+  void updateBestQuizScore(int score) {
+    if (score > bestQuizScore) {
+      bestQuizScore = score;
+      notifyListeners();
+    }
   }
 
   String _generateRef() {

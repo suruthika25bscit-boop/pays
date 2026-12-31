@@ -7,6 +7,7 @@ import '../widgets/transaction_tile.dart';
 import 'awareness_dashboard_screen.dart';
 import 'fraud_awareness_screen.dart';
 import 'fraud_reporting_screen.dart';
+import 'safety_quiz_screen.dart';
 import 'transactions_screen.dart';
 import 'upi_safety_guide_screen.dart';
 import 'upi_safety_screen.dart';
@@ -36,6 +37,12 @@ class HomeScreen extends StatelessWidget {
     if (id == 'report_fraud') {
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const FraudReportingScreen()),
+      );
+      return;
+    }
+    if (id == 'safety_quiz') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const SafetyQuizScreen()),
       );
       return;
     }
