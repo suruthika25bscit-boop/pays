@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'faq_screen.dart';
 import 'user_responsibilities_screen.dart';
 import 'user_rights_screen.dart';
 
@@ -137,13 +138,12 @@ class ProfileScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.help_outline_rounded),
-                  title: const Text('Help & Support', style: TextStyle(fontWeight: FontWeight.w600)),
+                  title: const Text('Help & Security FAQs', style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text('Common UPI security doubts'),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('24/7 PaySafe support is available in-app.')),
-                    );
-                  },
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const FaqScreen()),
+                  ),
                 ),
               ],
             ),
