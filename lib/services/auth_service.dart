@@ -193,8 +193,13 @@ class AuthService {
     while ((msg.length % 64) != 56) {
       msg.add(0);
     }
-    for (var i = 7; i >= 0; i--) {
-      msg.add((bitLen >> (i * 8)) & 0xff);
+    final highBits = (bitLen ~/ 0x100000000) & 0xffffffff;
+    final lowBits = bitLen & 0xffffffff;
+    for (var i = 3; i >= 0; i--) {
+      msg.add((highBits >> (i * 8)) & 0xff);
+    }
+    for (var i = 3; i >= 0; i--) {
+      msg.add((lowBits >> (i * 8)) & 0xff);
     }
 
     var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;

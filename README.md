@@ -111,8 +111,12 @@ flutter test
 # 4. Run on a connected Android device or emulator
 flutter run
 
-# 5. Build a release APK
+# 5. Run on Web browser via localhost
+flutter run -d chrome --web-hostname localhost --web-port 8080
+
+# 6. Build a release APK or Web bundle
 flutter build apk --release
+flutter build web --release
 ```
 
 ---

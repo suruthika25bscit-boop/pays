@@ -1,0 +1,12 @@
+{
+    "name": "PaySafe",
+    "short_name": "PaySafe",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0F2C59",
+    "theme_color": "#0F2C59",
+    "description": "A modern UPI safety awareness and fraud prevention mobile & web app.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": []
+}
