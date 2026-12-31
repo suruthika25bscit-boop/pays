@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'user_responsibilities_screen.dart';
 
 class UserRightsScreen extends StatelessWidget {
   const UserRightsScreen({super.key});
@@ -201,6 +202,20 @@ class UserRightsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const UserResponsibilitiesScreen()),
+            ),
+            icon: const Icon(Icons.handshake_rounded),
+            label: const Text('View User Responsibilities'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
           ),
         ],
