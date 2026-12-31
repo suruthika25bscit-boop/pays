@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'awareness_dashboard_screen.dart';
 import 'bookmarks_screen.dart';
 import 'faq_screen.dart';
+import 'safety_quiz_screen.dart';
 import 'user_responsibilities_screen.dart';
 import 'user_rights_screen.dart';
 
@@ -13,6 +15,17 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final totalModules = AwarenessContent.modules.length;
+    final doneModules = state.completedModules.length;
+    final learningProgress = totalModules > 0 ? doneModules / totalModules : 0.0;
+    const totalQuiz = 8;
+    final quizPct = ((state.bestQuizScore / totalQuiz) * 100).round();
+
+    final name = state.currentUser?.name ?? MockData.userName;
+    final upiId = state.currentUser?.upiId ?? MockData.userHandle;
+    final email = state.currentUser?.email ?? MockData.userEmail;
+    final phone = state.currentUser?.phone ?? '9876543210';
+
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -21,52 +34,131 @@ class ProfileScreen extends StatelessWidget {
             'Profile',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
-              child: Row(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: AppColors.primary,
-                    child: Text(
-                      state.currentUser?.initials ?? 'SR',
-                      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
-                    ),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundColor: AppColors.primary,
+                        child: Text(
+                          state.currentUser?.initials ?? 'SR',
+                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 2),
+                            Text(upiId, style: Theme.of(context).textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.accent.withOpacity(0.14),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'Verified',
+                          style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 14),
+                  const Divider(height: 1),
+                  const SizedBox(height: 12),
+                  _DetailRow(icon: Icons.mail_outline_rounded, label: 'Email', value: email),
+                  const SizedBox(height: 8),
+                  _DetailRow(icon: Icons.phone_android_rounded, label: 'Mobile', value: '+91 $phone'),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text('Safety Progress', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.emoji_events_rounded,
+                  color: AppColors.warning,
+                  label: 'Best Quiz Score',
+                  value: '${state.bestQuizScore}/$totalQuiz',
+                  sub: '$quizPct% accuracy',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SafetyQuizScreen()),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.bookmarks_rounded,
+                  color: AppColors.primaryLight,
+                  label: 'Saved Articles',
+                  value: '${state.bookmarkedModuleIds.length}',
+                  sub: 'Bookmarked',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const BookmarksScreen()),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AwarenessDashboardScreen()),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
+                        const Icon(Icons.school_rounded, color: AppColors.accent, size: 20),
+                        const SizedBox(width: 8),
+                        const Text('Learning Progress', style: TextStyle(fontWeight: FontWeight.w700)),
+                        const Spacer(),
                         Text(
-                          state.currentUser?.name ?? MockData.userName,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          state.currentUser?.upiId ?? MockData.userHandle,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        Text(
-                          state.currentUser?.email ?? MockData.userEmail,
-                          style: Theme.of(context).textTheme.bodySmall,
+                          '$doneModules/$totalModules modules',
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.accent),
                         ),
                       ],
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.accent.withOpacity(0.14),
-                      borderRadius: BorderRadius.circular(20),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: learningProgress,
+                        minHeight: 8,
+                        color: AppColors.accent,
+                        backgroundColor: Colors.grey.withOpacity(0.2),
+                      ),
                     ),
-                    child: const Text(
-                      'Verified',
-                      style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700),
+                    const SizedBox(height: 6),
+                    Text(
+                      doneModules == totalModules
+                          ? 'Completed all UPI safety learning modules!'
+                          : 'Tap to continue learning in the Awareness Hub.',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -100,7 +192,7 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Text('Account', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text('Account & Resources', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Card(
             child: Column(
@@ -171,6 +263,68 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _DetailRow({required this.icon, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: AppColors.primaryLight),
+        const SizedBox(width: 8),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        const Spacer(),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+      ],
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String value;
+  final String sub;
+  final VoidCallback onTap;
+
+  const _StatCard({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.value,
+    required this.sub,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: color, size: 22),
+              const SizedBox(height: 8),
+              Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              Text(sub, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11)),
+            ],
+          ),
+        ),
       ),
     );
   }
