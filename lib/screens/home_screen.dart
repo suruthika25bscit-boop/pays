@@ -8,6 +8,7 @@ import 'awareness_dashboard_screen.dart';
 import 'fraud_awareness_screen.dart';
 import 'fraud_reporting_screen.dart';
 import 'safety_quiz_screen.dart';
+import 'safety_reminders_screen.dart';
 import 'transactions_screen.dart';
 import 'upi_safety_guide_screen.dart';
 import 'upi_safety_screen.dart';
@@ -53,49 +54,8 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _showNotifications(BuildContext context, AppState state) {
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Text('Notifications', style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                const Spacer(),
-                TextButton(
-                  onPressed: () {
-                    state.markAllNotificationsRead();
-                    Navigator.pop(ctx);
-                  },
-                  child: const Text('Mark all read'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            ...state.notifications.take(5).map(
-                  (n) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(
-                      backgroundColor: n.isRead
-                          ? Colors.grey.withOpacity(0.15)
-                          : AppColors.accent.withOpacity(0.15),
-                      child: Icon(
-                        Icons.notifications_outlined,
-                        color: n.isRead ? Colors.grey : AppColors.accent,
-                        size: 20,
-                      ),
-                    ),
-                    title: Text(n.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                    subtitle: Text(n.body, style: const TextStyle(fontSize: 12)),
-                    trailing: Text(formatShortDate(n.time), style: const TextStyle(fontSize: 11)),
-                  ),
-                ),
-          ],
-        ),
-      ),
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const SafetyRemindersScreen()),
     );
   }
 

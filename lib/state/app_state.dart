@@ -13,7 +13,21 @@ class AppState extends ChangeNotifier {
   bool hideBalance = false;
   bool biometricEnabled = true;
   bool twoFactorEnabled = true;
+  bool dailyTipsEnabled = true;
+  bool qrReminderEnabled = true;
+  bool weeklyCheckupEnabled = false;
+  int _tipIndex = 0;
   int currentTab = 0;
+
+  static const List<String> safetyReminderTips = [
+    'Never enter your UPI PIN to receive money or claim cashback.',
+    'Check the bank-verified merchant name before approving any QR payment.',
+    'Banks never ask for OTP, PIN, or remote screen-sharing apps on calls.',
+    'Decline unknown collect requests labelled "Refund" or "Prize Won".',
+    'Save 1930 in your contacts for instant National Cybercrime reporting.',
+  ];
+
+  String get currentSafetyTip => safetyReminderTips[_tipIndex % safetyReminderTips.length];
 
   double walletBalance = 48250.00;
   int bestQuizScore = 0;
@@ -231,6 +245,44 @@ class AppState extends ChangeNotifier {
       notifications[i] = notifications[i].copyWith(isRead: true);
     }
     notifyListeners();
+  }
+
+  void markNotificationRead(String id) {
+    final idx = notifications.indexWhere((n) => n.id == id);
+    if (idx == -1) return;
+    notifications[idx] = notifications[idx].copyWith(isRead: true);
+    notifyListeners();
+  }
+
+  void setDailyTipsEnabled(bool value) {
+    dailyTipsEnabled = value;
+    notifyListeners();
+  }
+
+  void setQrReminderEnabled(bool value) {
+    qrReminderEnabled = value;
+    notifyListeners();
+  }
+
+  void setWeeklyCheckupEnabled(bool value) {
+    weeklyCheckupEnabled = value;
+    notifyListeners();
+  }
+
+  String sendSafetyReminderNotification() {
+    _tipIndex = (_tipIndex + 1) % safetyReminderTips.length;
+    final tip = currentSafetyTip;
+    notifications.insert(
+      0,
+      NotificationItem(
+        id: 'tip_${DateTime.now().millisecondsSinceEpoch}',
+        title: 'Safety Reminder',
+        body: tip,
+        time: DateTime.now(),
+      ),
+    );
+    notifyListeners();
+    return tip;
   }
 }
 
