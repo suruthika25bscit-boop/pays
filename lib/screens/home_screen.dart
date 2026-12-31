@@ -310,7 +310,9 @@ class HomeScreen extends StatelessWidget {
               ),
               const Spacer(),
               TextButton(
-                onPressed: () => state.setTab(1),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const Scaffold(body: TransactionsScreen())),
+                ),
                 child: const Text('See all'),
               ),
             ],
