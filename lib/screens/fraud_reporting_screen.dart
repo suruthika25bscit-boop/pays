@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
+import '../utils/app_constants.dart';
 
 class _Channel {
   final String title;
@@ -32,35 +33,35 @@ class _FraudReportingScreenState extends State<FraudReportingScreen> {
     _Channel(
       title: 'Cybercrime Helpline',
       subtitle: '24×7 emergency fraud freeze support',
-      value: '1930',
+      value: AppConstants.cybercrimeHelpline,
       icon: Icons.call_rounded,
       color: AppColors.danger,
     ),
     _Channel(
       title: 'National Cybercrime Portal',
       subtitle: 'File an official online complaint',
-      value: 'https://cybercrime.gov.in',
+      value: AppConstants.cybercrimePortal,
       icon: Icons.language_rounded,
       color: AppColors.primaryLight,
     ),
     _Channel(
       title: 'RBI Integrated Ombudsman',
       subtitle: 'Escalate unresolved bank disputes (free)',
-      value: 'https://cms.rbi.org.in',
+      value: AppConstants.rbiOmbudsmanPortal,
       icon: Icons.account_balance_rounded,
       color: AppColors.accent,
     ),
     _Channel(
       title: 'RBI Contact Center',
       subtitle: 'Toll-free grievance helpline',
-      value: '14448',
+      value: AppConstants.rbiHelpline,
       icon: Icons.support_agent_rounded,
       color: Color(0xFF0D9488),
     ),
     _Channel(
       title: 'Chakshu Fraud Reporting',
       subtitle: 'Report scam SMS, calls, & WhatsApp',
-      value: 'https://sancharsaathi.gov.in/sfc/',
+      value: AppConstants.chakshuPortal,
       icon: Icons.report_gmailerrorred_rounded,
       color: Color(0xFFD97706),
     ),
