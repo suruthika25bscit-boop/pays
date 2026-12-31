@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'user_rights_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -111,6 +112,16 @@ class ProfileScreen extends StatelessWidget {
                       const SnackBar(content: Text('HDFC Bank •••• 3120 is your primary account.')),
                     );
                   },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.gavel_rounded),
+                  title: const Text('User Rights & Regulations', style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text('Consumer protection & complaints'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const UserRightsScreen()),
+                  ),
                 ),
                 const Divider(height: 1),
                 ListTile(
