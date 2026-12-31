@@ -4,6 +4,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/quick_action_button.dart';
 import '../widgets/transaction_tile.dart';
+import 'awareness_dashboard_screen.dart';
 import 'transactions_screen.dart';
 import 'upi_safety_screen.dart';
 
@@ -11,6 +12,12 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   void _openFeature(BuildContext context, String id) {
+    if (id == 'safe_tips') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const AwarenessDashboardScreen()),
+      );
+      return;
+    }
     final feature = UpiSafetyData.features.firstWhere((f) => f.id == id);
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => UpiSafetyFeatureScreen(feature: feature)),
@@ -270,9 +277,11 @@ class HomeScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               const Spacer(),
-              Text(
-                '${UpiSafetyData.features.length} tools',
-                style: Theme.of(context).textTheme.bodySmall,
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AwarenessDashboardScreen()),
+                ),
+                child: const Text('Open Hub'),
               ),
             ],
           ),

@@ -16,6 +16,7 @@ class AppState extends ChangeNotifier {
   int currentTab = 0;
 
   double walletBalance = 48250.00;
+  final Set<String> completedModules = {};
   final List<PayContact> contacts = List.of(MockData.contacts);
   final List<BankCard> cards = List.of(MockData.cards);
   final List<TransactionItem> transactions = List.of(MockData.transactions);
@@ -100,6 +101,15 @@ class AppState extends ChangeNotifier {
 
   void toggleTwoFactor(bool value) {
     twoFactorEnabled = value;
+    notifyListeners();
+  }
+
+  void toggleModuleComplete(String moduleId) {
+    if (completedModules.contains(moduleId)) {
+      completedModules.remove(moduleId);
+    } else {
+      completedModules.add(moduleId);
+    }
     notifyListeners();
   }
 
