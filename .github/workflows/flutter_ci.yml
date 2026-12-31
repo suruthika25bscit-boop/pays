@@ -30,36 +30,54 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Prepare clean Android + Web project matching Flutter stable
+        run: |
+          flutter create --platforms=android,web --org com.paysafe --project-name paysafe /tmp/paysafe_build
+          rm -rf /tmp/paysafe_build/lib /tmp/paysafe_build/test /tmp/paysafe_build/web
+          cp -r lib /tmp/paysafe_build/lib
+          cp -r test /tmp/paysafe_build/test
+          cp -r web /tmp/paysafe_build/web
+          cp pubspec.yaml analysis_options.yaml /tmp/paysafe_build/
+          # Set exact applicationId / label to com.paysafe.app / PaySafe
+          sed -i 's/com\.paysafe\.paysafe/com.paysafe.app/g' /tmp/paysafe_build/android/app/build.gradle* 2>/dev/null || true
+          sed -i 's/android:label="paysafe"/android:label="PaySafe"/g' /tmp/paysafe_build/android/app/src/main/AndroidManifest.xml 2>/dev/null || true
+
       - name: Install dependencies
+        working-directory: /tmp/paysafe_build
         run: flutter pub get
 
       - name: Analyze source code
         id: analyze
+        working-directory: /tmp/paysafe_build
         continue-on-error: true
         run: |
-          echo "=== FLUTTER ANALYZE ===" > ci_diagnostics.txt
-          flutter analyze --no-fatal-infos --no-fatal-warnings >> ci_diagnostics.txt 2>&1
-          cat ci_diagnostics.txt
+          echo "=== FLUTTER ANALYZE ===" > "$GITHUB_WORKSPACE/ci_diagnostics.txt"
+          flutter analyze --no-fatal-infos --no-fatal-warnings >> "$GITHUB_WORKSPACE/ci_diagnostics.txt" 2>&1
+          cat "$GITHUB_WORKSPACE/ci_diagnostics.txt"
 
       - name: Run unit & widget tests
         id: test
+        working-directory: /tmp/paysafe_build
         continue-on-error: true
         run: |
-          echo "" >> ci_diagnostics.txt
-          echo "=== FLUTTER TEST ===" >> ci_diagnostics.txt
-          flutter test >> ci_diagnostics.txt 2>&1
-          tail -n 80 ci_diagnostics.txt
+          echo "" >> "$GITHUB_WORKSPACE/ci_diagnostics.txt"
+          echo "=== FLUTTER TEST ===" >> "$GITHUB_WORKSPACE/ci_diagnostics.txt"
+          flutter test >> "$GITHUB_WORKSPACE/ci_diagnostics.txt" 2>&1
+          tail -n 80 "$GITHUB_WORKSPACE/ci_diagnostics.txt"
 
       - name: Build Android Release APK
         id: build_apk
+        working-directory: /tmp/paysafe_build
         run: |
-          echo "" >> ci_diagnostics.txt
-          echo "=== FLUTTER BUILD APK ===" >> ci_diagnostics.txt
-          flutter build apk --release --android-skip-build-dependency-validation >> ci_diagnostics.txt 2>&1 || (tail -n 120 ci_diagnostics.txt && exit 1)
-          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/PaySafe-release.apk
+          echo "" >> "$GITHUB_WORKSPACE/ci_diagnostics.txt"
+          echo "=== FLUTTER BUILD APK ===" >> "$GITHUB_WORKSPACE/ci_diagnostics.txt"
+          flutter build apk --release >> "$GITHUB_WORKSPACE/ci_diagnostics.txt" 2>&1 || (tail -n 120 "$GITHUB_WORKSPACE/ci_diagnostics.txt" && exit 1)
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/PaySafe-release.apk"
+          ls -lh "$GITHUB_WORKSPACE/PaySafe-release.apk"
 
       - name: Build Web Release Bundle
         id: build_web
+        working-directory: /tmp/paysafe_build
         continue-on-error: true
         run: flutter build web --release
 
@@ -68,7 +86,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: paysafe-release-apk
-          path: build/app/outputs/flutter-apk/PaySafe-release.apk
+          path: PaySafe-release.apk
 
       - name: Publish Direct Download Release
         if: steps.build_apk.outcome == 'success' && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
@@ -76,17 +94,18 @@ jobs:
         with:
           tag_name: latest
           name: PaySafe Android APK (Latest)
+          prerelease: false
           body: |
             Direct Android APK download for **PaySafe (`com.paysafe.app`)**.
             Tap `PaySafe-release.apk` below to download and install on your Android phone.
-          files: build/app/outputs/flutter-apk/PaySafe-release.apk
+          files: PaySafe-release.apk
 
       - name: Publish Diagnostics on Failure
-        if: steps.build_apk.outcome != 'success' && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        if: failure() && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: PaySafe Build Diagnostics (Fixing Build)
+          tag_name: build-logs
+          name: PaySafe Build Diagnostics
           prerelease: true
           body_path: ci_diagnostics.txt
           files: ci_diagnostics.txt
