@@ -4,13 +4,16 @@ import 'awareness_dashboard_screen.dart';
 import 'faq_screen.dart';
 import 'fraud_awareness_screen.dart';
 import 'fraud_reporting_screen.dart';
+import 'link_checker_screen.dart';
 import 'payment_safety_checklist_screen.dart';
+import 'qr_safety_checker_screen.dart';
 import 'safety_quiz_screen.dart';
 import 'secure_upi_tutorial_screen.dart';
 import 'upi_intro_screen.dart';
 import 'upi_safety_guide_screen.dart';
 import 'user_responsibilities_screen.dart';
 import 'user_rights_screen.dart';
+import 'verify_upi_screen.dart';
 
 class _SearchEntry {
   final String title;
@@ -94,22 +97,31 @@ class _SafetySearchScreenState extends State<SafetySearchScreen> {
       destination: () => const FraudAwarenessScreen(),
     ),
     _SearchEntry(
-      title: 'Fake QR Codes & Sticker Scams',
-      subtitle: 'Why scanning a QR only sends money, never receives',
+      title: 'QR Safety Checker Tool',
+      subtitle: 'Parse & inspect a UPI QR payload before paying',
       category: 'Fraud',
-      keywords: 'qr code fake sticker scan receive scam merchant',
-      icon: Icons.qr_code_2_rounded,
+      keywords: 'qr code fake sticker scan analyzer tool payload',
+      icon: Icons.qr_code_scanner_rounded,
       color: const Color(0xFF6D28D9),
-      destination: () => const FraudAwarenessScreen(),
+      destination: () => const QrSafetyCheckerScreen(),
     ),
     _SearchEntry(
-      title: 'Payment Scams & Suspicious Links',
-      subtitle: 'Collect requests, fake refunds & shortened URLs',
+      title: 'Verify UPI ID Tool',
+      subtitle: 'Validate any VPA handle & detect spoof keywords',
       category: 'Fraud',
-      keywords: 'collect request refund cashback link bitly apk scam',
+      keywords: 'verify vpa upi id handle check spoof tool',
+      icon: Icons.verified_user_rounded,
+      color: AppColors.accent,
+      destination: () => const VerifyUpiScreen(),
+    ),
+    _SearchEntry(
+      title: 'Phishing Link Checker Tool',
+      subtitle: 'Inspect suspicious URLs without opening them',
+      category: 'Fraud',
+      keywords: 'url link checker phishing shortener bitly apk scam',
       icon: Icons.link_off_rounded,
       color: const Color(0xFFD97706),
-      destination: () => const FraudAwarenessScreen(),
+      destination: () => const LinkCheckerScreen(),
     ),
     _SearchEntry(
       title: 'Report Fraud & Emergency 1930',
